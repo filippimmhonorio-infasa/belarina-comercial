@@ -573,6 +573,8 @@ window.fazerLogin=function(){
 
   const usuarioAld = D.premissas.usuarioAld || 'aldrey';
   const senhaAld   = D.premissas.senhaAld   || 'belarina@ald';
+  const usuarioSol = D.premissas.usuarioSol || 'solucaodorio';
+  const senhaSol   = D.premissas.senhaSol   || 'belarina@sol';
 
   if(usuario === usuarioCom && senha === senhaCom){
     sessionStorage.setItem('belarinavCom','comercial');
@@ -582,8 +584,9 @@ window.fazerLogin=function(){
     sessionStorage.setItem('belarinavCom','exportacao');
     erroEl.classList.remove('visivel');
     mostrarApp('exportacao');
-  } else if(usuario === usuarioAld && senha === senhaAld){
+  } else if((usuario === usuarioAld && senha === senhaAld) || (usuario === usuarioSol && senha === senhaSol)){
     sessionStorage.setItem('belarinavCom','aldrey');
+    if(usuario === usuarioSol && senha === senhaSol) sessionStorage.setItem('belarinavSol','1'); else sessionStorage.removeItem('belarinavSol');
     erroEl.classList.remove('visivel');
     mostrarApp('aldrey');
   } else {
@@ -1041,7 +1044,9 @@ window.expoCalcular=function(){
   // Tributos = 0 (exportação - imune)
   const _margemVal = document.getElementById('expo_margem')?.value;
   const MARGEM   = (_margemVal===''||_margemVal===null||_margemVal===undefined||isNaN(parseFloat(_margemVal))) ? 0.10 : parseFloat(_margemVal)/100;
-  const comissao = D.premissas.comissao!==undefined?D.premissas.comissao:0.02;
+  let comissao = D.premissas.comissao!==undefined?D.premissas.comissao:0.02;
+  // Comissão diferenciada: apenas para o usuário solucaodorio (se preenchida nas Premissas)
+  if(sessionStorage.getItem('belarinavSol')==='1' && D.premissas.comissaoSol!=null && D.premissas.comissaoSol!=='' && !isNaN(D.premissas.comissaoSol)) comissao = Number(D.premissas.comissaoSol);
   const precoSemCom = (netFob+freteTon)/(1-custoFin-MARGEM);
   const precoFinal  = precoSemCom/(1-comissao);
   const margem      = precoSemCom*MARGEM;
